@@ -1024,8 +1024,11 @@ export class MastraModelOutput<OUTPUT = undefined> extends MastraBase {
   /**
    * Resolves to token usage statistics including inputTokens, outputTokens, and totalTokens.
    */
-  get usage() {
-    return this.#getDelayedPromise(this.#delayedPromises.usage);
+  get usage(): Promise<LanguageModelUsage> {
+    if (!this.#consumptionStarted) {
+      void this.consumeStream();
+    }
+    return Promise.resolve(this.#usageCount);
   }
 
   /**
@@ -1206,8 +1209,11 @@ export class MastraModelOutput<OUTPUT = undefined> extends MastraBase {
   /**
    * The total usage of the stream.
    */
-  get totalUsage() {
-    return this.#getDelayedPromise(this.#delayedPromises.totalUsage);
+  get totalUsage(): Promise<LanguageModelUsage> {
+    if (!this.#consumptionStarted) {
+      void this.consumeStream();
+    }
+    return Promise.resolve(this.#getTotalUsage());
   }
 
   get content(): Promise<LLMStepResult['content']> {
