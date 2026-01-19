@@ -86,13 +86,20 @@ export class ModelSpanTracker {
   /**
    * End the generation span with optional raw usage data.
    * If usage is provided, it will be converted to UsageStats with cache token details.
+   * 
+   * Made async to allow awaiting usage promises, ensuring accurate token counts in Phoenix.
    */
-  endGeneration(options?: EndGenerationOptions): void {
+  async endGeneration(options?: EndGenerationOptions): Promise<void> {
     const { usage, providerMetadata, ...spanOptions } = options ?? {};
+
+    // ⚡ FIX: Await usage promise to ensure accurate token counts in observability
+    // The usage parameter may be a Promise<LanguageModelUsage> from stream.totalUsage
+    // We need to wait for it to resolve before extracting metrics and ending the span
+    const resolvedUsage = usage ? await Promise.resolve(usage) : undefined;
 
     if (spanOptions.attributes) {
       spanOptions.attributes.completionStartTime = this.#completionStartTime;
-      spanOptions.attributes.usage = extractUsageMetrics(usage, providerMetadata);
+      spanOptions.attributes.usage = extractUsageMetrics(resolvedUsage, providerMetadata);
     }
 
     this.#modelSpan?.end(spanOptions);

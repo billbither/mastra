@@ -288,7 +288,8 @@ export class MastraLLMVNext extends MastraBase {
             // End the model generation span BEFORE calling the user's onFinish callback
             // This ensures the model span ends before the agent span
             // Pass raw usage and providerMetadata - ModelSpanTracker will convert to UsageStats
-            modelSpanTracker?.endGeneration({
+            // ⚡ FIX: Await endGeneration to ensure usage promise resolves before span export
+            await modelSpanTracker?.endGeneration({
               output: {
                 files: props?.files,
                 object: props?.object,
